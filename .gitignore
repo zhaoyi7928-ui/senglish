@@ -1,0 +1,20 @@
+# Capacitor / Android 构建产物（CI 自动重建，不入库）
+/node_modules/
+/www/
+/android/
+
+# 本地预览配置（仅开发用）
+.claude/
+
+# 安卓签名与产物（含密钥，切勿提交）
+*.keystore
+*.apk
+*.aab
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+*.log
+
+# 词库构建临时文件（大文件，不入库）
+.build/

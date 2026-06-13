@@ -1,0 +1,8 @@
+{
+  "appId": "com.xiaozhuang.english",
+  "appName": "小壮学英语",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

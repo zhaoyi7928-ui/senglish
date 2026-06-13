@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5b8cff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<title>小壮学英语 💪</title>
+<style>
+:root{
+  --bg:#eef3ff; --card:#ffffff; --ink:#23314e; --sub:#7c8aa8;
+  --brand:#5b8cff; --brand2:#8a6cff; --good:#2dc98a; --warn:#ff9f43;
+  --bad:#ff6b6b; --gold:#ffc83d; --line:#e8edf7;
+  --shadow:0 10px 30px rgba(40,70,160,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#eaf1ff,#f6f8ff 40%);
+  color:var(--ink); overscroll-behavior:none;
+}
+#app{max-width:520px;margin:0 auto;min-height:100%;padding:0 16px 96px;position:relative}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:var(--brand);color:#fff;border-radius:14px;padding:13px 18px;font-size:16px;
+  font-weight:700;box-shadow:0 6px 16px rgba(91,140,255,.32);transition:transform .08s,opacity .2s;width:100%}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--brand);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.good{background:var(--good);box-shadow:0 6px 16px rgba(45,201,138,.32)}
+.btn.warn{background:var(--warn);box-shadow:0 6px 16px rgba(255,159,67,.32)}
+.btn.bad{background:var(--bad);box-shadow:0 6px 16px rgba(255,107,107,.3)}
+.btn.sm{padding:9px 12px;font-size:14px;border-radius:11px;width:auto}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
+.row{display:flex;gap:10px}
+.muted{color:var(--sub)}
+.center{text-align:center}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 12px;position:sticky;top:0;
+  background:linear-gradient(180deg,#eaf1ff,rgba(246,248,255,.0));z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:19px;letter-spacing:.5px}
+.brand .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 6px 14px rgba(120,110,255,.4)}
+.userchip{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:5px 12px 5px 5px;box-shadow:var(--shadow)}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+
+.hero{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:24px;padding:20px;
+  box-shadow:0 14px 30px rgba(108,108,255,.32);position:relative;overflow:hidden}
+.hero h2{margin:0 0 2px;font-size:20px}
+.hero .sub{opacity:.9;font-size:13px}
+.ring{position:relative;width:120px;height:120px;margin:6px auto 0}
+.ring svg{transform:rotate(-90deg)}
+.ring .label{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ring .num{font-size:26px;font-weight:900}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat .v{font-size:20px;font-weight:900}
+.stat .k{font-size:12px;color:var(--sub);margin-top:2px}
+.section-title{font-weight:800;font-size:15px;margin:18px 4px 10px;display:flex;align-items:center;gap:6px}
+.tile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:15px;box-shadow:var(--shadow);width:100%;text-align:left;margin-bottom:10px}
+.tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.tile .t{font-weight:800;font-size:16px}
+.tile .d{font-size:12.5px;color:var(--sub);margin-top:2px}
+.tile .go{margin-left:auto;color:var(--sub);font-size:22px}
+.badge{background:var(--bad);color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:2px 9px;margin-left:auto}
+
+.wordcard{min-height:62vh;display:flex;flex-direction:column}
+.wc-top{display:flex;align-items:center;justify-content:space-between;color:var(--sub);font-size:13px;font-weight:700}
+.progressbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.progressbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:99px;transition:width .3s}
+.word{font-size:42px;font-weight:900;letter-spacing:.5px;margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.spk{width:46px;height:46px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:22px;
+  box-shadow:0 6px 16px rgba(91,140,255,.4);flex:0 0 auto}
+.spk:active{transform:scale(.92)}
+.phon{color:var(--brand2);font-size:18px;font-weight:700;margin-top:6px;font-family:"Times New Roman",serif}
+.pos{display:inline-block;background:#eef1ff;color:var(--brand2);border-radius:8px;padding:2px 9px;font-size:13px;font-weight:800;margin-right:8px}
+.mean{font-size:21px;font-weight:800;margin-top:12px}
+.forms{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.formchip{background:#f4f7ff;border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:13px}
+.formchip b{color:var(--brand)}
+.examples{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.ex{background:#f7f9ff;border-radius:14px;padding:12px 13px;position:relative}
+.ex .en{font-size:15px;font-weight:600;line-height:1.4;padding-right:30px}
+.ex .cn{font-size:13px;color:var(--sub);margin-top:4px}
+.ex .mini{position:absolute;top:10px;right:10px;width:28px;height:28px;border-radius:50%;background:#e7edff;color:var(--brand);display:grid;place-items:center;font-size:14px}
+.navbtns{display:flex;gap:10px;margin-top:auto;padding-top:18px}
+.navbtns .nav{flex:0 0 56px;background:#fff;color:var(--brand);border-radius:16px;font-size:24px;box-shadow:var(--shadow);height:54px;display:grid;place-items:center}
+.navbtns .nav:disabled{opacity:.4}
+.learned-tag{display:inline-flex;align-items:center;gap:4px;color:var(--good);font-weight:800;font-size:13px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:800;font-size:14px;margin-bottom:8px}
+.field .hint{font-weight:500;color:var(--sub);font-size:12px;margin-top:6px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;
+  font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand)}
+.stepper{display:flex;align-items:center;gap:0;border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.stepper button{width:52px;height:50px;font-size:24px;font-weight:800;background:#f4f7ff;color:var(--brand)}
+.stepper input{border:none;text-align:center;border-radius:0;font-weight:800}
+.liblist .libitem{display:flex;align-items:center;gap:12px;padding:14px;border:2px solid var(--line);border-radius:16px;margin-bottom:10px;background:#fff}
+.liblist .libitem.active{border-color:var(--brand);background:#f3f7ff}
+.libitem .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px}
+.libitem .t{font-weight:800}
+.libitem .d{font-size:12px;color:var(--sub)}
+.libitem .check{margin-left:auto;color:var(--brand);font-size:22px}
+.userlist .uitem{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;margin-bottom:8px;background:#fff;box-shadow:var(--shadow)}
+.userlist .uitem.active{box-shadow:inset 0 0 0 2px var(--brand),var(--shadow)}
+
+/* 测试题 */
+.spell-meaning{font-size:24px;font-weight:900;margin-top:18px}
+.spell-hint{letter-spacing:8px;font-size:30px;font-weight:900;color:var(--brand2);font-family:"Courier New",monospace;margin-top:10px}
+.spell-input{font-size:22px!important;text-align:center;letter-spacing:2px;font-weight:800;margin-top:16px}
+.dict-input{margin-top:14px;min-height:78px;resize:none;line-height:1.5}
+.spell-result{border-radius:16px;padding:16px;margin-top:16px;text-align:center;font-weight:800}
+.spell-result.ok{background:#e7f9f1;color:var(--good)}
+.spell-result.bad{background:#ffeef0;color:var(--bad)}
+.spell-result .ans{font-size:22px;margin-top:6px;color:var(--ink);line-height:1.4}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:16px;font-weight:700}
+.opt.correct{border-color:var(--good);background:#e7f9f1;color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:#ffeef0;color:var(--bad)}
+.typecard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:18px;padding:15px;box-shadow:var(--shadow);margin-bottom:10px}
+.typecard .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:#f0ecff;flex:0 0 auto}
+.typecard .t{font-weight:800;font-size:16px}
+.typecard .d{font-size:12.5px;color:var(--sub);margin-top:2px}
+.typecard .go{margin-left:auto;color:var(--sub);font-size:22px}
+.typebtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.typebtns .tb{flex:1 1 0;min-width:72px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 6px;font-weight:800;font-size:13px;text-align:center;color:var(--brand)}
+
+/* 错词本 */
+.wb-item{display:flex;align-items:center;gap:11px;background:#fff;border-radius:16px;padding:12px;box-shadow:var(--shadow);margin-bottom:10px}
+.wb-item .w{font-weight:800;font-size:17px}
+.wb-item .m{font-size:13px;color:var(--sub)}
+.wb-item .meta{font-size:11px;color:var(--brand);margin-top:2px;font-weight:700}
+.wb-item .cnt{background:#ffe9e9;color:var(--bad);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap}
+.wb-spk{width:34px;height:34px;border-radius:50%;background:#e7edff;color:var(--brand);display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+.wb-del{width:34px;height:34px;border-radius:50%;background:#eafaf2;color:var(--good);display:grid;place-items:center;font-size:16px;flex:0 0 auto}
+
+.overlay{position:fixed;inset:0;background:rgba(30,40,70,.45);display:grid;place-items:center;z-index:50;padding:24px;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .big{font-size:54px}
+.modal h3{margin:8px 0 4px;font-size:22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#23314e;color:#fff;padding:11px 18px;
+  border-radius:14px;font-weight:700;font-size:14px;z-index:60;box-shadow:0 10px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.empty{text-align:center;color:var(--sub);padding:40px 20px}
+.empty .big{font-size:50px}
+.plan-bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
+.plan-bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--good),#1fb377);border-radius:99px}
+.confetti{position:fixed;top:-10px;font-size:18px;z-index:55;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}
+.fade{animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);display:flex;z-index:30}
+.tabbar .tab{flex:1;padding:9px 0 calc(9px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sub);font-size:11px;font-weight:700}
+.tabbar .tab .ti{font-size:21px}
+.tabbar .tab.active{color:var(--brand)}
+.tabbarwrap{max-width:520px;margin:0 auto;display:flex;width:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="tabbar hidden" id="tabbar"><div class="tabbarwrap">
+  <button class="tab" data-tab="home"><span class="ti">🏠</span>首页</button>
+  <button class="tab" data-tab="study"><span class="ti">📖</span>学习</button>
+  <button class="tab" data-tab="review"><span class="ti">🔁</span>复习</button>
+  <button class="tab" data-tab="practice"><span class="ti">✍️</span>测试</button>
+  <button class="tab" data-tab="me"><span class="ti">⚙️</span>我的</button>
+</div></div>
+
+<script src="data/words.js"></script>
+<script src="data/words-ext1.js"></script>
+<script src="data/words-core.js"></script>
+<script>
+/* ============================================================
+   小壮学英语 —— 主程序
+   ============================================================ */
+const LIBS = window.LIBS;
+
+const EBBINGHAUS = [1, 2, 4, 7, 15, 30];
+const POINTS_PER_WORD = 2;
+const POINTS_DAILY_BONUS = 20;
+const POINTS_PER_REVIEW = 1;
+
+const QUIZ_TYPES = {
+  spell:    { name:"拼写",   icon:"⌨️", desc:"听发音 + 看中文，默写单词", pts:3 },
+  choice:   { name:"选择",   icon:"🔘", desc:"看单词，选出正确的中文意思", pts:2 },
+  cn2en:    { name:"中译英", icon:"🇨🇳", desc:"只看中文，写出对应英文", pts:3 },
+  dictation:{ name:"听写句子",icon:"🎧", desc:"听例句，默写整句英文", pts:4 }
+};
+
+/* ---------- 工具 ---------- */
+const $ = sel => document.querySelector(sel);
+const app = $("#app");
+const todayStr = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const dayDiff = (a,b) => Math.round((new Date(b)-new Date(a))/86400000);
+const addDays = (dateStr,n) => { const d=new Date(dateStr); d.setDate(d.getDate()+n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const AVATAR_COLORS = ["#5b8cff","#2dc98a","#ff9f43","#8a6cff","#ff6b6b","#23a6d5"];
+const esc = s => JSON.stringify(s).replace(/"/g,'&quot;');
+const normSent = s => (s||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ---------- 存储 ---------- */
+const DB = {
+  getUsers(){ return JSON.parse(localStorage.getItem("xz_users")||"[]"); },
+  saveUsers(u){ localStorage.setItem("xz_users",JSON.stringify(u)); },
+  getCurrentId(){ return localStorage.getItem("xz_current")||null; },
+  setCurrentId(id){ localStorage.setItem("xz_current",id); },
+  getUser(id){ const u=JSON.parse(localStorage.getItem("xz_user_"+id)||"null"); return u?normalizeUser(u):null; },
+  saveUser(u){ localStorage.setItem("xz_user_"+u.id,JSON.stringify(u)); },
+  deleteUser(id){ localStorage.removeItem("xz_user_"+id); this.saveUsers(this.getUsers().filter(x=>x.id!==id)); }
+};
+function normalizeUser(u){
+  if(!u.wrongbook) u.wrongbook={};
+  if(!u.progress) u.progress={};
+  if(!u.dailyLog) u.dailyLog={};
+  if(!u.settings) u.settings={lib:"primary",dailyGoal:10,planDays:30};
+  if(!LIBS[u.settings.lib]) u.settings.lib="primary";
+  return u;
+}
+function newUser(name){
+  const id="u"+Date.now().toString(36);
+  const users=DB.getUsers();
+  const user={ id, name, color:AVATAR_COLORS[users.length%AVATAR_COLORS.length],
+    points:0, streak:0, lastStudyDay:null,
+    settings:{ lib:"primary", dailyGoal:10, planDays:30 },
+    progress:{}, dailyLog:{}, wrongbook:{} };
+  users.push({id, name, color:user.color});
+  DB.saveUsers(users); DB.saveUser(user); DB.setCurrentId(id);
+  return user;
+}
+
+/* ---------- 状态 ---------- */
+let state = { user:null, tab:"home", study:null, review:null, quiz:null };
+function loadCurrentUser(){
+  const id=DB.getCurrentId();
+  if(id){ const u=DB.getUser(id); if(u){ state.user=u; return u; } }
+  const users=DB.getUsers();
+  if(users.length){ state.user=DB.getUser(users[0].id); DB.setCurrentId(users[0].id); return state.user; }
+  return null;
+}
+function persist(){ DB.saveUser(state.user); }
+
+const pkey = (lib,w) => lib+":"+w;
+function curLib(){ return state.user.settings.lib; }
+function libWords(lib){ return (LIBS[lib]&&LIBS[lib].words)||[]; }
+function getWord(lib,w){ return libWords(lib).find(x=>x.w===w); }
+function statusOf(lib,w){ const p=state.user.progress[pkey(lib,w)]; return p?p.status:"new"; }
+function todayLearnedCount(){ return state.user.dailyLog[todayStr()]||0; }
+function newWords(lib){ return libWords(lib).filter(x=>statusOf(lib,x.w)==="new"); }
+function learnedWords(lib){ return libWords(lib).filter(x=>statusOf(lib,x.w)!=="new"); }
+function wrongbookEntries(){
+  const out=[];
+  for(const key in state.user.wrongbook){
+    const [lib,w]=key.split(":"); const word=getWord(lib,w);
+    if(word) out.push({key,lib,word,info:state.user.wrongbook[key]});
+  }
+  return out.sort((a,b)=>b.info.wrongCount-a.info.wrongCount);
+}
+function dueReviews(){
+  const t=todayStr(); const out=[];
+  for(const key in state.user.progress){
+    const p=state.user.progress[key];
+    if(p.status==="review" && p.nextReview && dayDiff(p.nextReview,t)>=0){
+      const [lib,w]=key.split(":"); const word=getWord(lib,w);
+      if(word) out.push({lib,word,p});
+    }
+  }
+  return out;
+}
+/* 错词进艾宾浩斯：加入错词本，同时把该词的复习排到明天、阶段归零 */
+function addToWordbook(lib,w,source){
+  const key=pkey(lib,w), wb=state.user.wrongbook, t=todayStr();
+  if(wb[key]){ wb[key].wrongCount++; wb[key].source=source; }
+  else { wb[key]={addedOn:t, wrongCount:1, source}; }
+  const p=state.user.progress[key];
+  if(p){ p.stage=0; p.status="review"; p.nextReview=addDays(t,1); }
+  else { state.user.progress[key]={status:"review", stage:0, learnedOn:t, nextReview:addDays(t,1)}; }
+}
+/* 答对：若在错词本里则移出（错→练→清 闭环） */
+function markCorrect(lib,w){ const k=pkey(lib,w); if(state.user.wrongbook[k]) delete state.user.wrongbook[k]; }
+function reviewInfo(key){
+  const p=state.user.progress[key];
+  if(!p||!p.nextReview) return "已掌握";
+  const d=dayDiff(todayStr(),p.nextReview);
+  const when = d<=0?"今天":(d===1?"明天":d+"天后");
+  return "复习："+when+" · 第"+(p.stage+1)+"轮";
+}
+
+/* ---------- 语音 ---------- */
+function pickVoice(){
+  const vs=speechSynthesis.getVoices();
+  return vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+}
+function speak(text){
+  if(!("speechSynthesis" in window)){ toast("当前浏览器不支持发音"); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US"; u.rate=.9; u.pitch=1;
+  const v=pickVoice(); if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=()=>{}; speechSynthesis.getVoices(); }
+
+/* ---------- 通用 UI ---------- */
+let toastTimer;
+function toast(msg){
+  let el=$("#toast");
+  if(!el){ el=document.createElement("div"); el.id="toast"; el.className="toast"; document.body.appendChild(el); }
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),1800);
+}
+function modal(html){
+  const ov=document.createElement("div"); ov.className="overlay";
+  ov.innerHTML=`<div class="modal fade">${html}</div>`;
+  ov.addEventListener("click",e=>{ if(e.target===ov) ov.remove(); });
+  document.body.appendChild(ov); return ov;
+}
+function confetti(){
+  const emojis=["🎉","⭐","💪","🏅","✨","🎊"];
+  for(let i=0;i<28;i++){
+    const c=document.createElement("div"); c.className="confetti";
+    c.textContent=emojis[i%emojis.length];
+    c.style.left=(Math.random()*100)+"vw";
+    c.style.animationDuration=(1.6+Math.random()*1.4)+"s";
+    c.style.animationDelay=(Math.random()*.4)+"s";
+    document.body.appendChild(c); setTimeout(()=>c.remove(),3400);
+  }
+}
+
+/* ---------- 顶栏 & 路由 ---------- */
+function topbar(){
+  const u=state.user;
+  return `<div class="topbar">
+    <div class="brand"><div class="logo">💪</div>小壮学英语</div>
+    <button class="userchip" onclick="go('me')">
+      <span class="avatar" style="background:${u.color}">${u.name.slice(0,1)}</span>
+      <span style="font-weight:800;font-size:14px">${u.name}</span>
+    </button>
+  </div>`;
+}
+function render(){
+  if(!state.user){ renderWelcome(); return; }
+  $("#tabbar").classList.remove("hidden");
+  const tabHi={home:"home",study:"study",review:"review",practice:"practice",quiz:"practice",wordbook:"practice",library:"home",me:"me"}[state.tab]||"home";
+  document.querySelectorAll(".tabbar .tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===tabHi));
+  const views={home:renderHome,study:renderStudy,review:renderReview,practice:renderPractice,
+    quiz:renderQuiz,wordbook:renderWordbook,library:renderLibrary,me:renderMe};
+  (views[state.tab]||renderHome)();
+  app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade");
+}
+function go(tab){
+  state.tab=tab;
+  if(tab==="study") startStudy();
+  if(tab==="review") startReview();
+  render();
+}
+
+/* ---------- 欢迎 ---------- */
+function renderWelcome(){
+  $("#tabbar").classList.add("hidden");
+  app.innerHTML=`
+    <div style="padding-top:14vh;text-align:center">
+      <div style="font-size:72px">💪</div>
+      <h1 style="margin:10px 0 4px">小壮学英语</h1>
+      <p class="muted" style="margin:0 0 28px">每天进步一点点，单词越背越溜～</p>
+      <div class="card" style="text-align:left">
+        <div class="field"><label>给自己起个名字吧</label>
+          <input id="newName" type="text" placeholder="例如：小壮" maxlength="12"></div>
+        <button class="btn" onclick="createUserFromInput()">🚀 开始学习</button>
+      </div>
+    </div>`;
+}
+function createUserFromInput(){
+  const name=($("#newName").value||"").trim()||"小壮";
+  state.user=newUser(name); state.tab="home"; render(); toast("欢迎，"+name+"！");
+}
+
+/* ---------- 首页 ---------- */
+function ringSVG(pct){
+  const r=52, c=2*Math.PI*r, off=c*(1-pct);
+  return `<svg width="120" height="120"><circle cx="60" cy="60" r="${r}" stroke="rgba(255,255,255,.28)" stroke-width="12" fill="none"/>
+    <circle cx="60" cy="60" r="${r}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg>`;
+}
+function renderHome(){
+  const u=state.user, lib=curLib();
+  const goal=u.settings.dailyGoal, done=todayLearnedCount();
+  const pct=goal?Math.min(1,done/goal):0;
+  const due=dueReviews().length;
+  const total=libWords(lib).length;
+  const learned=learnedWords(lib).length;
+  const mastered=Object.values(u.progress).filter(p=>p.status==="mastered").length;
+  const planPct=total?Math.round(learned/total*100):0;
+  const remain=total-learned;
+  const finishDays=goal?Math.ceil(remain/goal):0;
+  const wbCount=wrongbookEntries().length;
+
+  app.innerHTML=topbar()+`
+    <div class="hero">
+      <h2>你好，${u.name} 👋</h2>
+      <div class="sub">${done>=goal&&goal>0?"今天的目标完成啦，太棒了！🎉":"今天还差 "+(goal-done)+" 个词，加油！"}</div>
+      <div class="ring">${ringSVG(pct)}
+        <div class="label"><div><div class="num">${done}/${goal}</div><div style="font-size:12px;opacity:.9">今日单词</div></div></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" style="color:var(--gold)">⭐${u.points}</div><div class="k">积分</div></div>
+      <div class="stat"><div class="v" style="color:var(--warn)">🔥${u.streak}</div><div class="k">连续天数</div></div>
+      <div class="stat"><div class="v" style="color:var(--good)">📘${learned}</div><div class="k">已学(本库)</div></div>
+    </div>
+
+    <div class="section-title">🚀 今日任务</div>
+    <button class="tile" onclick="go('study')">
+      <div class="ic" style="background:#eef3ff">📖</div>
+      <div><div class="t">开始学习</div><div class="d">${remain>0?"还有 "+remain+" 个新词在《"+LIBS[lib].name+"》":"本词库已学完，去换个词库吧"}</div></div>
+      <div class="go">›</div>
+    </button>
+    <button class="tile" onclick="go('review')">
+      <div class="ic" style="background:#fff0e8">🔁</div>
+      <div><div class="t">复习巩固</div><div class="d">${due>0?"有 "+due+" 个词到了复习时间":"暂时没有要复习的词"}</div></div>
+      ${due>0?`<div class="badge">${due}</div>`:`<div class="go">›</div>`}
+    </button>
+
+    <div class="section-title">✍️ 练习 & 工具</div>
+    <button class="tile" onclick="go('practice')">
+      <div class="ic" style="background:#f0ecff">✍️</div>
+      <div><div class="t">测试中心</div><div class="d">拼写 · 选择 · 中译英 · 听写句子</div></div>
+      <div class="go">›</div>
+    </button>
+    <button class="tile" onclick="go('wordbook')">
+      <div class="ic" style="background:#ffeef0">📕</div>
+      <div><div class="t">错词本</div><div class="d">${wbCount>0?"收录 "+wbCount+" 个易错词，已排进复习":"还没有错词，继续保持～"}</div></div>
+      ${wbCount>0?`<div class="badge">${wbCount}</div>`:`<div class="go">›</div>`}
+    </button>
+    <button class="tile" onclick="go('library')">
+      <div class="ic" style="background:#eafaf2">📚</div>
+      <div><div class="t">切换词库</div><div class="d">当前：${LIBS[lib].name}（小学 / 初中 / 高中…）</div></div>
+      <div class="go">›</div>
+    </button>
+
+    <div class="section-title">🎯 学习计划</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div style="font-weight:800">${LIBS[lib].name}</div>
+        <div class="muted" style="font-size:13px">${learned}/${total} 词</div>
+      </div>
+      <div class="plan-bar"><i style="width:${planPct}%"></i></div>
+      <div class="muted" style="font-size:13px;margin-top:10px">
+        ${remain>0
+          ? `按每天 <b style="color:var(--ink)">${goal}</b> 词，约 <b style="color:var(--ink)">${finishDays}</b> 天学完本词库。`
+          : `🎉 本词库已全部学完！已掌握 ${mastered} 词。`}
+      </div>
+      <button class="btn ghost sm" style="margin-top:12px;width:100%" onclick="go('me')">调整每日数量 / 计划</button>
+    </div>
+    <div style="height:8px"></div>`;
+}
+
+/* ============================================================ 学习 */
+function startStudy(){
+  const lib=curLib();
+  const goal=state.user.settings.dailyGoal;
+  const remainToday=Math.max(0, goal-todayLearnedCount());
+  const pool=newWords(lib);
+  const list = remainToday>0 ? pool.slice(0, remainToday) : pool;
+  state.study={ lib, list, idx:0, sessionLearned:0, freeMode: remainToday===0 };
+}
+function renderStudy(){
+  const s=state.study;
+  if(!s || s.list.length===0){
+    app.innerHTML=topbar()+`<div class="empty"><div class="big">🎊</div>
+      <h3>太厉害了！</h3>
+      <p>《${LIBS[curLib()].name}》的新词都学完啦。<br>去【复习】巩固，或在【词库】换一本继续。</p>
+      <div class="row" style="margin-top:16px">
+        <button class="btn ghost" onclick="go('review')">去复习</button>
+        <button class="btn" onclick="go('library')">换词库</button>
+      </div></div>`;
+    return;
+  }
+  const word=s.list[s.idx];
+  app.innerHTML=topbar()+wordCardHTML({
+    word, idx:s.idx, total:s.list.length,
+    headerNote: s.freeMode?"额外加练 ✨":"今日学习",
+    learned: statusOf(s.lib,word.w)!=="new",
+    actions:`
+      <button class="nav" onclick="studyPrev()" ${s.idx===0?"disabled":""}>‹</button>
+      <button class="btn good" onclick="markLearned()" style="flex:1">
+        ${statusOf(s.lib,word.w)!=="new"?"✅ 已学会 · 下一个":"我学会了 👍"}
+      </button>
+      <button class="nav" onclick="studyNext()" ${s.idx>=s.list.length-1?"disabled":""}>›</button>`
+  });
+  setTimeout(()=>speak(word.w),250);
+}
+function studyNext(){ const s=state.study; if(s.idx<s.list.length-1){s.idx++; renderStudy();} }
+function studyPrev(){ const s=state.study; if(s.idx>0){s.idx--; renderStudy();} }
+function markLearned(){
+  const s=state.study, lib=s.lib, word=s.list[s.idx];
+  const key=pkey(lib,word.w);
+  const first=statusOf(lib,word.w)==="new";
+  if(first){
+    const t=todayStr();
+    state.user.progress[key]={ status:"review", stage:0, learnedOn:t, nextReview:addDays(t,EBBINGHAUS[0]) };
+    state.user.points+=POINTS_PER_WORD;
+    state.user.dailyLog[t]=(state.user.dailyLog[t]||0)+1;
+    updateStreak();
+    s.sessionLearned++;
+    const goal=state.user.settings.dailyGoal;
+    if(state.user.dailyLog[t]===goal){ state.user.points+=POINTS_DAILY_BONUS; persist(); return celebrateDailyGoal(); }
+    persist();
+  }
+  if(s.idx<s.list.length-1){ s.idx++; renderStudy(); } else { renderStudyDone(); }
+}
+function renderStudyDone(){
+  app.innerHTML=topbar()+`<div class="empty"><div class="big">🌟</div>
+    <h3>这一组学完啦！</h3>
+    <p>本次学会 <b style="color:var(--good)">${state.study.sessionLearned}</b> 个新词。</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="go('review')">去复习</button>
+      <button class="btn" onclick="go('home')">回首页</button>
+    </div></div>`;
+}
+function celebrateDailyGoal(){
+  confetti();
+  modal(`<div class="big">🏆</div>
+    <h3>完成今日目标！</h3>
+    <p class="muted">连续学习 <b style="color:var(--warn)">${state.user.streak}</b> 天<br>
+    奖励 <b style="color:var(--gold)">+${POINTS_DAILY_BONUS}</b> 积分，当前共 <b style="color:var(--gold)">${state.user.points}</b> 分 ⭐</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn ghost" onclick="this.closest('.overlay').remove();go('home')">回首页</button>
+      <button class="btn" onclick="this.closest('.overlay').remove();continueStudy()">继续加练</button>
+    </div>`);
+}
+function continueStudy(){
+  const s=state.study;
+  if(s.idx<s.list.length-1){ s.idx++; renderStudy(); }
+  else { startStudy(); if(state.study.list.length) renderStudy(); else renderStudyDone(); }
+}
+function updateStreak(){
+  const u=state.user, t=todayStr();
+  if(u.lastStudyDay===t) return;
+  if(u.lastStudyDay && dayDiff(u.lastStudyDay,t)===1) u.streak++; else u.streak=1;
+  u.lastStudyDay=t;
+}
+
+/* ============================================================ 复习 */
+function startReview(){ state.review={ list:dueReviews(), idx:0, done:0 }; }
+function renderReview(){
+  const r=state.review;
+  if(!r || r.list.length===0){
+    app.innerHTML=topbar()+`<div class="empty"><div class="big">😌</div>
+      <h3>没有需要复习的词</h3>
+      <p>按艾宾浩斯遗忘曲线，到了复习时间会自动提醒你。<br>先去学点新词吧！</p>
+      <button class="btn" style="margin-top:16px" onclick="go('study')">去学习</button></div>`;
+    return;
+  }
+  if(r.idx>=r.list.length){ return renderReviewDone(); }
+  const {lib,word,p}=r.list[r.idx];
+  app.innerHTML=topbar()+wordCardHTML({
+    word, idx:r.idx, total:r.list.length,
+    headerNote:`复习 · 第 ${p.stage+1} 轮`, learned:true,
+    actions:`
+      <button class="btn bad" onclick="reviewMark(false)" style="flex:1">😵 忘了</button>
+      <button class="btn good" onclick="reviewMark(true)" style="flex:1">😎 记得</button>`
+  });
+  setTimeout(()=>speak(word.w),250);
+}
+function reviewMark(remember){
+  const r=state.review, item=r.list[r.idx];
+  const key=pkey(item.lib,item.word.w), p=state.user.progress[key], t=todayStr();
+  if(remember){
+    p.stage=Math.min(p.stage+1, EBBINGHAUS.length);
+    state.user.points+=POINTS_PER_REVIEW;
+    markCorrect(item.lib,item.word.w);
+    if(p.stage>=EBBINGHAUS.length){ p.status="mastered"; p.nextReview=null; }
+    else { p.nextReview=addDays(t,EBBINGHAUS[p.stage]); }
+  } else {
+    addToWordbook(item.lib,item.word.w,"复习时忘记");   // 忘了 → 进错词本并重排复习
+  }
+  updateStreak(); persist();
+  r.done++; r.idx++; renderReview();
+}
+function renderReviewDone(){
+  app.innerHTML=topbar()+`<div class="empty"><div class="big">✅</div>
+    <h3>复习完成！</h3>
+    <p>本次复习 <b style="color:var(--brand)">${state.review.done}</b> 个词，记得的都安排好下次复习时间啦。</p>
+    <button class="btn" style="margin-top:16px" onclick="go('home')">回首页</button></div>`;
+}
+
+/* ============================================================ 单词卡片 */
+function wordCardHTML({word,idx,total,headerNote,learned,actions}){
+  const pct=total?Math.round((idx+1)/total*100):0;
+  const forms=Object.entries(word.forms||{}).map(([k,v])=>`<span class="formchip">${k} <b>${v}</b></span>`).join("");
+  const examples=(word.ex||[]).map(e=>`
+    <div class="ex">
+      <div class="en">${e.en}</div>
+      <div class="cn">${e.cn}</div>
+      <button class="mini" onclick="speak(${esc(e.en)})">🔊</button>
+    </div>`).join("");
+  return `<div class="wordcard fade">
+    <div class="wc-top"><span>${headerNote}</span><span>${idx+1} / ${total}</span></div>
+    <div class="progressbar"><i style="width:${pct}%"></i></div>
+    <div class="word">${word.w}
+      <button class="spk" onclick="speak(${esc(word.w)})">🔊</button>
+      ${learned?'<span class="learned-tag">· 已学</span>':''}
+    </div>
+    <div class="phon">${word.ph||""}</div>
+    <div class="mean"><span class="pos">${word.pos||""}</span>${word.mean}</div>
+    ${forms?`<div class="forms">${forms}</div>`:""}
+    ${examples?`<div class="examples">${examples}</div>`:""}
+    <div class="navbtns">${actions}</div>
+  </div>`;
+}
+
+/* ============================================================ 测试中心 */
+function renderPractice(){
+  const lib=curLib();
+  const learnedCount=learnedWords(lib).length;
+  const wbCount=wrongbookEntries().length;
+  const cards=Object.entries(QUIZ_TYPES).map(([id,T])=>`
+    <button class="typecard" onclick="startQuiz('${id}','learned')">
+      <div class="ic">${T.icon}</div>
+      <div><div class="t">${T.name}<span class="muted" style="font-size:12px;font-weight:600"> · +${T.pts}分/题</span></div><div class="d">${T.desc}</div></div>
+      <div class="go">›</div>
+    </button>`).join("");
+  app.innerHTML=topbar()+`
+    <div class="section-title">✍️ 测试中心</div>
+    <p class="muted" style="margin:0 4px 12px;font-size:13px">
+      从《${LIBS[lib].name}》里<b style="color:var(--ink)">你已学过的词</b>出题（可测 <b style="color:var(--brand)">${learnedCount}</b> 个）。答错自动进错词本并重排复习。
+    </p>
+    ${learnedCount>0 ? cards : `<div class="card"><div class="empty" style="padding:14px 0"><div class="big">📖</div><p>这个词库还没有学过的词，先去学几个再来测试吧！</p><button class="btn" style="margin-top:8px" onclick="go('study')">去学习</button></div></div>`}
+
+    <div class="section-title">📕 错词本</div>
+    <button class="tile" onclick="go('wordbook')">
+      <div class="ic" style="background:#ffeef0">📕</div>
+      <div><div class="t">我的错词本</div><div class="d">${wbCount>0?"收录 "+wbCount+" 个易错词，可专项练习":"暂无错词，继续保持～"}</div></div>
+      ${wbCount>0?`<div class="badge">${wbCount}</div>`:`<div class="go">›</div>`}
+    </button>`;
+}
+
+/* ============================================================ 测试引擎（4 种题型） */
+function buildQuizPool(type, source){
+  let base;
+  if(source==="wordbook"){ base=wrongbookEntries().map(e=>({lib:e.lib,word:e.word})); }
+  else { const lib=curLib(); base=learnedWords(lib).map(x=>({lib,word:x})); }
+  if(type==="dictation"){ base=base.filter(it=>it.word.ex && it.word.ex.length); }
+  return base;
+}
+function startQuiz(type, source){
+  let pool=shuffle(buildQuizPool(type,source));
+  if(pool.length===0){ toast(type==="dictation"?"没有带例句的可测词":(source==="wordbook"?"错词本是空的":"还没有可测试的词")); return; }
+  const n = source==="wordbook" ? pool.length : Math.min(state.user.settings.dailyGoal||10, pool.length);
+  pool=pool.slice(0,n);
+  state.quiz={ type, source, pool, idx:0, correct:0, answered:false, lastOk:false, lastInput:"", options:null, chosen:null };
+  state.tab="quiz"; render();
+}
+function distractorMeanings(word, lib, n){
+  const out=[], seen=new Set([word.mean]);
+  const pick=arr=>{ for(const x of shuffle(arr.slice())){ if(!seen.has(x.mean)){ seen.add(x.mean); out.push(x.mean); if(out.length>=n) return true; } } return false; };
+  if(pick(libWords(lib))) return out;
+  for(const L in LIBS){ if(pick(LIBS[L].words)) break; }
+  return out;
+}
+function renderQuiz(){
+  const q=state.quiz;
+  if(!q){ go("practice"); return; }
+  if(q.idx>=q.pool.length){ return renderQuizDone(); }
+  const {word}=q.pool[q.idx];
+  const T=QUIZ_TYPES[q.type];
+  const head=`${T.icon} ${T.name}${q.source==="wordbook"?" · 错词本":""}`;
+  let body="";
+
+  if(q.type==="choice"){
+    if(!q.options) q.options=shuffle([word.mean, ...distractorMeanings(word,q.pool[q.idx].lib,3)]);
+    const opts=q.options.map(o=>{
+      let cls="opt";
+      if(q.answered){ if(o===word.mean) cls+=" correct"; else if(o===q.chosen) cls+=" wrong"; }
+      return `<button class="${cls}" ${q.answered?"disabled":""} onclick="chooseOption(${esc(o)})">${o}</button>`;
+    }).join("");
+    body=`
+      <div style="display:flex;align-items:center;gap:12px;margin-top:18px">
+        <button class="spk" onclick="speak(${esc(word.w)})">🔊</button>
+        <div><div style="font-size:30px;font-weight:900">${word.w}</div><div class="phon" style="margin-top:0">${word.ph||""}</div></div>
+      </div>
+      <div class="muted" style="font-size:13px;margin-top:14px">选出正确的中文意思：</div>
+      ${opts}
+      ${q.answered?`<div class="navbtns"><button class="btn ${q.lastOk?'good':''}" onclick="quizNext()" style="flex:1">下一个 ›</button></div>`:""}`;
+  }
+  else if(q.type==="dictation"){
+    const e=word.ex[0];
+    const wc=e.en.trim().split(/\s+/).length;
+    if(!q.answered){
+      body=`
+        <div style="display:flex;align-items:center;gap:12px;margin-top:18px">
+          <button class="spk" onclick="speak(${esc(e.en)})">🔊</button>
+          <div class="muted" style="font-weight:700">点喇叭反复听，默写整句（约 ${wc} 个词）</div>
+        </div>
+        <div class="spell-meaning" style="font-size:18px;color:var(--sub)">中文：${e.cn}</div>
+        <textarea id="quizInput" class="dict-input" placeholder="在这里默写英文句子…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <div class="navbtns"><button class="btn" onclick="submitQuizText()" style="flex:1">提交</button></div>`;
+    } else {
+      body=`
+        <div class="spell-meaning" style="font-size:18px;color:var(--sub)">中文：${e.cn}</div>
+        <div class="spell-result ${q.lastOk?'ok':'bad'}">
+          ${q.lastOk?"✅ 完全正确！+"+T.pts+" 分":"❌ 再听几遍～ 正确句子："}
+          <div class="ans">${e.en}</div>
+          ${!q.lastOk&&q.lastInput?`<div class="muted" style="font-size:13px;margin-top:6px">你写的：${q.lastInput}</div>`:""}
+        </div>
+        <div class="navbtns">
+          <button class="nav" onclick="speak(${esc(e.en)})">🔊</button>
+          <button class="btn ${q.lastOk?'good':''}" onclick="quizNext()" style="flex:1">下一个 ›</button>
+        </div>`;
+    }
+  }
+  else { // spell / cn2en
+    const correct=word.w;
+    const showAudio=q.type==="spell";
+    const hint = q.type==="spell" ? correct.replace(/[A-Za-z]/g,"_").split("").join(" ") : "";
+    if(!q.answered){
+      body=`
+        ${showAudio?`<div style="display:flex;align-items:center;gap:12px;margin-top:18px">
+          <button class="spk" onclick="speak(${esc(correct)})">🔊</button>
+          <div class="muted" style="font-weight:700">先听发音，再拼写</div></div>`:`<div style="height:6px"></div>`}
+        <div class="spell-meaning"><span class="pos">${word.pos||""}</span>${word.mean}</div>
+        <div class="phon">${q.type==="spell"?(word.ph||""):""}</div>
+        <div class="muted" style="font-size:13px;margin-top:14px">${q.type==="spell"?"写出这个单词":"根据中文写出英文单词"}（${correct.length} 个字母）</div>
+        ${hint?`<div class="spell-hint">${hint}</div>`:""}
+        <input id="quizInput" class="spell-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="输入英文拼写" onkeydown="if(event.key==='Enter')submitQuizText()">
+        <div class="navbtns"><button class="btn" onclick="submitQuizText()" style="flex:1">提交</button></div>`;
+    } else {
+      body=`
+        <div class="spell-meaning"><span class="pos">${word.pos||""}</span>${word.mean}</div>
+        <div class="spell-result ${q.lastOk?'ok':'bad'}">
+          ${q.lastOk?"✅ 拼写正确！+"+T.pts+" 分":"❌ 拼错了"+(q.lastInput?"（你写的："+q.lastInput+"）":"")}
+          <div class="ans">${correct} <span class="phon" style="font-size:16px">${word.ph||""}</span></div>
+        </div>
+        <div class="navbtns">
+          <button class="nav" onclick="speak(${esc(correct)})">🔊</button>
+          <button class="btn ${q.lastOk?'good':''}" onclick="quizNext()" style="flex:1">下一个 ›</button>
+        </div>`;
+    }
+  }
+
+  app.innerHTML=topbar()+`<div class="wordcard fade">
+    <div class="wc-top"><span>${head}</span><span>${q.idx+1} / ${q.pool.length}</span></div>
+    <div class="progressbar"><i style="width:${Math.round((q.idx+1)/q.pool.length*100)}%"></i></div>
+    ${body}
+  </div>`;
+
+  if(!q.answered){
+    setTimeout(()=>{
+      if(q.type==="spell") speak(word.w);
+      else if(q.type==="choice") speak(word.w);
+      else if(q.type==="dictation") speak(word.ex[0].en);
+      const i=$("#quizInput"); if(i) i.focus();
+    },250);
+  }
+}
+function submitQuizText(){ const v=$("#quizInput"); if(!v) return; finishQuiz(v.value||""); }
+function chooseOption(opt){ if(state.quiz.answered) return; state.quiz.chosen=opt; finishQuiz(opt); }
+function finishQuiz(answer){
+  const q=state.quiz; if(q.answered) return;
+  const {lib,word}=q.pool[q.idx];
+  const T=QUIZ_TYPES[q.type];
+  let ok;
+  if(q.type==="choice") ok = answer===word.mean;
+  else if(q.type==="dictation") ok = normSent(answer)===normSent(word.ex[0].en);
+  else ok = answer.trim().toLowerCase()===word.w.toLowerCase();
+  q.answered=true; q.lastOk=ok; q.lastInput=(answer||"").trim();
+  if(ok){ q.correct++; state.user.points+=T.pts; markCorrect(lib,word.w); }
+  else { addToWordbook(lib,word.w,"测试·"+T.name); }
+  persist(); renderQuiz();
+}
+function quizNext(){ const q=state.quiz; q.idx++; q.answered=false; q.options=null; q.chosen=null; q.lastInput=""; renderQuiz(); }
+function renderQuizDone(){
+  const q=state.quiz, total=q.pool.length, right=q.correct, wrong=total-right;
+  const T=QUIZ_TYPES[q.type], perfect=wrong===0;
+  if(perfect) confetti();
+  app.innerHTML=topbar()+`<div class="empty">
+    <div class="big">${perfect?"🏆":"📊"}</div>
+    <h3>${perfect?"全对，太棒了！":T.name+"测试完成"}</h3>
+    <p>共 ${total} 题　·　<b style="color:var(--good)">对 ${right}</b>　·　<b style="color:var(--bad)">错 ${wrong}</b><br>
+       获得 <b style="color:var(--gold)">+${right*T.pts}</b> 积分 ⭐</p>
+    ${wrong>0?`<p class="muted" style="font-size:13px">错的 ${wrong} 个词已进错词本，并排进了复习计划。</p>`:""}
+    <div class="row" style="margin-top:16px">
+      ${wrong>0?`<button class="btn ghost" onclick="go('wordbook')">看错词本</button>`:""}
+      <button class="btn" onclick="go('practice')">完成</button>
+    </div></div>`;
+}
+
+/* ============================================================ 错词本 */
+function renderWordbook(){
+  const list=wrongbookEntries();
+  if(list.length===0){
+    app.innerHTML=topbar()+`<div class="empty"><div class="big">📕</div>
+      <h3>错词本是空的</h3>
+      <p>测试答错、或复习点「忘了」的单词会自动收进这里，<br>并被重新排进艾宾浩斯复习，方便你重点攻克。</p>
+      <button class="btn" style="margin-top:16px" onclick="go('practice')">去测试</button></div>`;
+    return;
+  }
+  const items=list.map(e=>`
+    <div class="wb-item">
+      <button class="wb-spk" onclick="speak(${esc(e.word.w)})">🔊</button>
+      <div style="flex:1;min-width:0">
+        <div class="w">${e.word.w} <span class="muted" style="font-size:12px;font-weight:600">${e.word.ph||""}</span></div>
+        <div class="m">${e.word.mean}</div>
+        <div class="meta">🔁 ${reviewInfo(e.key)}</div>
+      </div>
+      <span class="cnt">错 ${e.info.wrongCount} 次</span>
+      <button class="wb-del" title="标记已掌握，移出错词本" onclick="removeFromWordbook(${esc(e.key)})">✓</button>
+    </div>`).join("");
+  const typeBtns=Object.entries(QUIZ_TYPES).map(([id,T])=>
+    `<button class="tb" onclick="startQuiz('${id}','wordbook')">${T.icon}<br>${T.name}</button>`).join("");
+  app.innerHTML=topbar()+`
+    <div class="section-title">📕 错词本（${list.length}）</div>
+    <p class="muted" style="margin:0 4px 12px;font-size:13px">这些词已排进复习。下面选一种题型做专项练习，<b style="color:var(--ink)">答对自动移出</b>；也可点 ✓ 手动标记已掌握。</p>
+    <div class="typebtns">${typeBtns}</div>
+    ${items}
+    <div style="height:8px"></div>`;
+}
+function removeFromWordbook(key){ delete state.user.wrongbook[key]; persist(); renderWordbook(); toast("已移出错词本 👍"); }
+
+/* ============================================================ 词库 */
+function renderLibrary(){
+  const cur=curLib();
+  const items=Object.entries(LIBS).map(([id,L])=>{
+    const total=L.words.length, learned=L.words.filter(x=>statusOf(id,x.w)!=="new").length;
+    return `<div class="libitem ${id===cur?'active':''}" onclick="chooseLib('${id}')">
+      <div class="ic" style="background:${L.color}22;color:${L.color}">${L.icon}</div>
+      <div><div class="t">${L.name}</div><div class="d">${L.desc} · ${total}词 · 已学${learned}</div></div>
+      ${id===cur?'<div class="check">✓</div>':''}
+    </div>`;
+  }).join("");
+  app.innerHTML=topbar()+`
+    <div class="section-title">📚 选择词库</div>
+    <p class="muted" style="margin:0 4px 14px;font-size:13px">不同等级的词库，进度各自独立。点选切换当前学习的词库。</p>
+    <div class="liblist">${items}</div>`;
+}
+function chooseLib(id){ state.user.settings.lib=id; persist(); toast("已切换到《"+LIBS[id].name+"》"); go('home'); }
+
+/* ============================================================ 我的 */
+function renderMe(){
+  const u=state.user, users=DB.getUsers();
+  const userItems=users.map(x=>`
+    <div class="uitem ${x.id===u.id?'active':''}">
+      <span class="avatar" style="background:${x.color}">${x.name.slice(0,1)}</span>
+      <div style="font-weight:800;flex:1">${x.name} ${x.id===u.id?'<span class="muted" style="font-weight:600;font-size:12px">· 当前</span>':''}</div>
+      ${x.id!==u.id?`<button class="btn sm ghost" onclick="switchUser('${x.id}')">切换</button>`:''}
+      ${users.length>1?`<button class="btn sm" style="background:#ffe9e9;color:var(--bad);box-shadow:none" onclick="removeUser('${x.id}','${x.name}')">删</button>`:''}
+    </div>`).join("");
+  const lib=curLib(), total=libWords(lib).length;
+  const goal=u.settings.dailyGoal, plan=u.settings.planDays;
+  const suggested=Math.max(1,Math.ceil(total/plan));
+
+  app.innerHTML=topbar()+`
+    <div class="section-title">⚙️ 学习设置</div>
+    <div class="card">
+      <div class="field">
+        <label>每天学习单词数量</label>
+        <div class="stepper">
+          <button onclick="bumpGoal(-5)">−</button>
+          <input id="goalInput" type="number" value="${goal}" min="1" max="100" onchange="setGoal(this.value)">
+          <button onclick="bumpGoal(5)">＋</button>
+        </div>
+        <div class="hint">完成当日数量可获得 +${POINTS_DAILY_BONUS} 积分奖励 ⭐</div>
+      </div>
+      <div class="field" style="margin-bottom:6px">
+        <label>学习计划：多少天学完当前词库</label>
+        <div class="stepper">
+          <button onclick="bumpPlan(-5)">−</button>
+          <input id="planInput" type="number" value="${plan}" min="1" max="365" onchange="setPlan(this.value)">
+          <button onclick="bumpPlan(5)">＋</button>
+        </div>
+        <div class="hint">《${LIBS[lib].name}》共 ${total} 词，按 ${plan} 天计划，建议每天 <b style="color:var(--brand)">${suggested}</b> 词。
+          <button class="btn ghost sm" style="margin-top:8px" onclick="applySuggested(${suggested})">采用建议值</button></div>
+      </div>
+      <button class="btn ghost" onclick="go('library')">📚 当前词库：${LIBS[lib].name}（点击切换）</button>
+    </div>
+
+    <div class="section-title">🔁 复习规则（艾宾浩斯遗忘曲线）</div>
+    <div class="card">
+      <p class="muted" style="margin:0;font-size:13.5px;line-height:1.7">
+        每个新学的单词，会在 <b style="color:var(--ink)">第 1、2、4、7、15、30 天</b> 自动安排复习。<br>
+        复习选「记得」推进到下一阶段；选「忘了」回到第 1 天，并自动加入错词本。<br>
+        <b style="color:var(--bad)">测试答错的词同样会重排进复习</b>；答对则移出错词本。<br>
+        全部阶段通过后标记为 <b style="color:var(--good)">已掌握</b> 🏆。
+      </p>
+    </div>
+
+    <div class="section-title">👥 用户管理</div>
+    <div class="userlist">${userItems}</div>
+    <button class="btn ghost" onclick="addUserPrompt()" style="margin-top:4px">＋ 添加新用户</button>
+
+    <div class="section-title">📊 我的数据</div>
+    <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+      <div class="stat"><div class="v" style="color:var(--gold)">⭐ ${u.points}</div><div class="k">总积分</div></div>
+      <div class="stat"><div class="v" style="color:var(--warn)">🔥 ${u.streak} 天</div><div class="k">连续学习</div></div>
+      <div class="stat"><div class="v" style="color:var(--good)">🏆 ${Object.values(u.progress).filter(p=>p.status==="mastered").length}</div><div class="k">已掌握</div></div>
+      <div class="stat"><div class="v" style="color:var(--bad)">📕 ${wrongbookEntries().length}</div><div class="k">错词本</div></div>
+    </div>
+    <button class="btn ghost" style="margin-top:14px;color:var(--bad)" onclick="resetProgress()">⚠️ 清空当前用户的学习记录</button>
+    <div style="height:10px"></div>`;
+}
+function bumpGoal(d){ setGoal(Math.max(1,Math.min(100,state.user.settings.dailyGoal+d))); }
+function setGoal(v){ state.user.settings.dailyGoal=Math.max(1,Math.min(100,parseInt(v)||1)); persist(); renderMe(); }
+function bumpPlan(d){ setPlan(Math.max(1,Math.min(365,state.user.settings.planDays+d))); }
+function setPlan(v){ state.user.settings.planDays=Math.max(1,Math.min(365,parseInt(v)||1)); persist(); renderMe(); }
+function applySuggested(v){ state.user.settings.dailyGoal=v; persist(); renderMe(); toast("已设为每天 "+v+" 词"); }
+function switchUser(id){ DB.setCurrentId(id); state.user=DB.getUser(id); go('home'); toast("已切换到 "+state.user.name); }
+function addUserPrompt(){
+  const m=modal(`<div class="big">👤</div><h3>添加新用户</h3>
+    <div class="field" style="text-align:left;margin-top:14px"><input id="addName" type="text" placeholder="新用户名字" maxlength="12"></div>
+    <div class="row"><button class="btn ghost" onclick="this.closest('.overlay').remove()">取消</button>
+    <button class="btn" onclick="doAddUser(this)">添加</button></div>`);
+  setTimeout(()=>m.querySelector("#addName").focus(),50);
+}
+function doAddUser(btn){
+  const name=(btn.closest(".overlay").querySelector("#addName").value||"").trim();
+  if(!name){ toast("请输入名字"); return; }
+  state.user=newUser(name); btn.closest(".overlay").remove(); go('home'); toast("已添加并切换到 "+name);
+}
+function removeUser(id,name){
+  modal(`<div class="big">🗑️</div><h3>删除用户「${name}」？</h3>
+    <p class="muted">该用户的所有学习记录将被永久删除，无法恢复。</p>
+    <div class="row"><button class="btn ghost" onclick="this.closest('.overlay').remove()">取消</button>
+    <button class="btn bad" onclick="confirmRemoveUser('${id}',this)">确认删除</button></div>`);
+}
+function confirmRemoveUser(id,btn){
+  DB.deleteUser(id);
+  if(state.user.id===id){ const rest=DB.getUsers(); state.user=rest.length?DB.getUser(rest[0].id):null; if(state.user) DB.setCurrentId(state.user.id); }
+  btn.closest(".overlay").remove();
+  if(!state.user) renderWelcome(); else go('me');
+  toast("已删除");
+}
+function resetProgress(){
+  modal(`<div class="big">⚠️</div><h3>清空学习记录？</h3>
+    <p class="muted">将清除「${state.user.name}」的进度、积分、复习计划与错词本，账号保留。</p>
+    <div class="row"><button class="btn ghost" onclick="this.closest('.overlay').remove()">取消</button>
+    <button class="btn bad" onclick="confirmReset(this)">确认清空</button></div>`);
+}
+function confirmReset(btn){
+  const u=state.user; u.progress={}; u.dailyLog={}; u.wrongbook={}; u.points=0; u.streak=0; u.lastStudyDay=null;
+  persist(); btn.closest(".overlay").remove(); go('home'); toast("已清空");
+}
+
+/* ============================================================ 启动 */
+document.querySelectorAll(".tabbar .tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.tab)));
+if(!window.LIBS){ app.innerHTML='<div class="empty"><div class="big">⚠️</div><h3>词库加载失败</h3><p>请确认 data/words.js 与 index.html 在同一目录。</p></div>'; }
+else { loadCurrentUser(); render(); }
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
