@@ -3,6 +3,10 @@
 /www/
 /android/
 
+# 本地读音 MP3（CI 用 edge-tts 生成并缓存，不入库）
+/audio/
+words-manifest.json
+
 # 本地预览配置（仅开发用）
 .claude/
 
