@@ -1,0 +1,8 @@
+{
+  "appId": "com.xiaozhuang.tense",
+  "appName": "小壮学时态",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}

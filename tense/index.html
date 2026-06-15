@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#6c5ce7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon.svg">
+<title>小壮学时态 ⏳</title>
+<style>
+:root{
+  --bg:#f0f0ff; --card:#fff; --ink:#252a4a; --sub:#8089ad;
+  --brand:#6c5ce7; --brand2:#00b894; --good:#15c39a; --warn:#ff9f43;
+  --bad:#ff6b6b; --gold:#ffc83d; --line:#eceaff; --shadow:0 10px 30px rgba(80,70,180,.10);
+  --c-present:#6c5ce7; --c-past:#e17055; --c-future:#0984e3; --c-pfuture:#00b894;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  background:linear-gradient(180deg,#eef0ff,#f7f7ff 40%);color:var(--ink);overscroll-behavior:none}
+#app{max-width:520px;margin:0 auto;min-height:100%;padding:0 16px 96px;position:relative}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--brand);color:#fff;
+  border-radius:14px;padding:13px 18px;font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(108,92,231,.32);
+  transition:transform .08s,opacity .2s;width:100%}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--brand);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.good{background:var(--good);box-shadow:0 6px 16px rgba(21,195,154,.3)}
+.btn.bad{background:var(--bad);box-shadow:0 6px 16px rgba(255,107,107,.3)}
+.btn.sm{padding:9px 12px;font-size:14px;border-radius:11px;width:auto}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:18px}
+.row{display:flex;gap:10px}.muted{color:var(--sub)}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 12px;position:sticky;top:0;
+  background:linear-gradient(180deg,#eef0ff,rgba(247,247,255,0));z-index:20}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:19px}
+.brand .logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(135deg,var(--brand),#a29bfe);box-shadow:0 6px 14px rgba(108,92,231,.4)}
+.userchip{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:5px 12px 5px 5px;box-shadow:var(--shadow)}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;background:var(--brand)}
+.hero{background:linear-gradient(135deg,var(--brand),#a29bfe);color:#fff;border-radius:24px;padding:20px;
+  box-shadow:0 14px 30px rgba(108,92,231,.32)}
+.hero h2{margin:0 0 2px;font-size:20px}.hero .sub{opacity:.92;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stat{background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:var(--shadow)}
+.stat .v{font-size:20px;font-weight:900}.stat .k{font-size:12px;color:var(--sub);margin-top:2px}
+.section-title{font-weight:800;font-size:15px;margin:18px 4px 10px;display:flex;align-items:center;gap:6px}
+.tile{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:15px;box-shadow:var(--shadow);width:100%;text-align:left;margin-bottom:10px}
+.tile .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+.tile .t{font-weight:800;font-size:16px}.tile .d{font-size:12.5px;color:var(--sub);margin-top:2px}
+.tile .go{margin-left:auto;color:var(--sub);font-size:22px}
+
+/* 4×4 网格 */
+.grid16{display:grid;grid-template-columns:auto repeat(4,1fr);gap:7px;margin-top:4px}
+.grid16 .gh{font-size:11px;font-weight:800;color:var(--sub);text-align:center;display:flex;align-items:center;justify-content:center;padding:2px}
+.grid16 .rh{font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border-radius:10px;color:#fff}
+.gcell{aspect-ratio:1;border-radius:13px;background:#fff;box-shadow:var(--shadow);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;position:relative;border:2px solid transparent}
+.gcell .gi{font-size:18px}.gcell .gt{font-size:9.5px;color:var(--sub);line-height:1;text-align:center;padding:0 2px}
+.gcell.done{border-color:var(--good)}
+.gcell .dot{position:absolute;top:5px;right:5px;width:14px;height:14px;border-radius:50%;background:var(--good);color:#fff;font-size:10px;display:grid;place-items:center}
+
+/* 学习列表 / 详情 */
+.tlist .titem{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:13px;box-shadow:var(--shadow);margin-bottom:9px;width:100%;text-align:left}
+.tlist .titem .tag{width:8px;height:38px;border-radius:6px;flex:0 0 auto}
+.tlist .titem .t{font-weight:800;font-size:15px}
+.tlist .titem .f{font-size:12px;color:var(--brand);margin-top:2px;font-family:"Courier New",monospace}
+.tlist .titem .ck{margin-left:auto;color:var(--good);font-size:20px}
+.detail h2{font-size:22px;margin:6px 0 2px}
+.detail .en{color:var(--sub);font-size:13px;font-weight:700}
+.formula{background:linear-gradient(135deg,var(--brand),#a29bfe);color:#fff;border-radius:16px;padding:14px 16px;
+  font-size:18px;font-weight:800;text-align:center;margin:14px 0;font-family:"Courier New",monospace;letter-spacing:.5px}
+.struct{display:flex;flex-direction:column;gap:8px}
+.struct .s{background:#f5f4ff;border-radius:12px;padding:10px 12px;font-size:14px}
+.struct .s b{display:inline-block;width:46px;color:var(--brand);font-weight:800}
+.uses{margin:6px 0 0;padding-left:18px}.uses li{font-size:14px;margin:5px 0;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.chip{background:#eef0ff;color:var(--brand);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700}
+.ex{background:#f7f8ff;border-radius:14px;padding:12px 13px;position:relative;margin-bottom:10px}
+.ex .en{font-size:15.5px;font-weight:600;line-height:1.45;padding-right:32px;color:var(--ink)}
+.ex .en b{color:var(--brand);background:#eae7ff;border-radius:5px;padding:0 3px}
+.ex .cn{font-size:13px;color:var(--sub);margin-top:4px}
+.ex .mini{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#e9e6ff;color:var(--brand);display:grid;place-items:center;font-size:15px}
+.spk{width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 6px 16px rgba(108,92,231,.4);flex:0 0 auto}
+.navbtns{display:flex;gap:10px;margin-top:16px}
+.navbtns .nav{flex:0 0 54px;background:#fff;color:var(--brand);border-radius:16px;font-size:24px;box-shadow:var(--shadow);height:52px;display:grid;place-items:center}
+.navbtns .nav:disabled{opacity:.4}
+
+/* 练习 */
+.q-card{min-height:50vh;display:flex;flex-direction:column}
+.q-top{display:flex;justify-content:space-between;color:var(--sub);font-size:13px;font-weight:700}
+.progressbar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 6px}
+.progressbar>i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#a29bfe);border-radius:99px;transition:width .3s}
+.q-text{font-size:21px;font-weight:800;line-height:1.5;margin-top:16px}
+.q-text .bl{display:inline-block;min-width:62px;border-bottom:3px solid var(--brand);margin:0 4px}
+.q-sub{color:var(--sub);font-size:14px;margin-top:8px;font-weight:700}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:16px;font-weight:700}
+.opt.correct{border-color:var(--good);background:#e7faf4;color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:#ffeef0;color:var(--bad)}
+.fb{border-radius:14px;padding:13px 15px;margin-top:14px;font-weight:700;font-size:14px}
+.fb.ok{background:#e7faf4;color:var(--good)}.fb.no{background:#ffeef0;color:var(--bad)}
+.modepick .tile .ic{background:#eef0ff}
+
+/* 动词表 */
+.vsearch{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;font-size:16px;margin-bottom:12px;background:#fff;color:var(--ink)}
+.vsearch:focus{outline:none;border-color:var(--brand)}
+.vtable{display:flex;flex-direction:column;gap:7px}
+.vrow{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:6px;align-items:center;background:#fff;border-radius:12px;padding:10px 12px;box-shadow:var(--shadow)}
+.vrow .b{font-weight:800}.vrow .c{color:var(--sub);font-size:12px}
+.vrow .m2,.vrow .m3{font-size:13.5px}
+.vrow .vspk{width:28px;height:28px;border-radius:50%;background:#e9e6ff;color:var(--brand);display:grid;place-items:center;font-size:13px}
+.vhead{display:grid;grid-template-columns:1fr 1fr 1fr 30px;gap:6px;font-size:11px;font-weight:800;color:var(--sub);padding:0 12px 4px}
+
+input[type=text]{font-family:inherit}
+.field label{display:block;font-weight:800;font-size:14px;margin-bottom:8px}
+.field input{width:100%;padding:13px 14px;border:2px solid var(--line);border-radius:14px;font-size:16px;background:#fff;color:var(--ink)}
+.field input:focus{outline:none;border-color:var(--brand)}
+.empty{text-align:center;color:var(--sub);padding:40px 20px}.empty .big{font-size:50px}
+.overlay{position:fixed;inset:0;background:rgba(30,30,60,.45);display:grid;place-items:center;z-index:50;padding:24px;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:24px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal .big{font-size:54px}.modal h3{margin:8px 0 4px;font-size:22px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#252a4a;color:#fff;padding:11px 18px;border-radius:14px;font-weight:700;font-size:14px;z-index:60;opacity:0;transition:opacity .25s,transform .25s}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.confetti{position:fixed;top:-10px;font-size:18px;z-index:55;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(360deg);opacity:.9}}
+.fade{animation:fade .25s}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;z-index:30}
+.tabbar .tab{flex:1;padding:9px 0 calc(9px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sub);font-size:11px;font-weight:700}
+.tabbar .tab .ti{font-size:21px}.tabbar .tab.active{color:var(--brand)}
+.tabbarwrap{max-width:520px;margin:0 auto;display:flex;width:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="tabbar hidden" id="tabbar"><div class="tabbarwrap">
+  <button class="tab" data-tab="home"><span class="ti">🏠</span>首页</button>
+  <button class="tab" data-tab="learn"><span class="ti">📖</span>学时态</button>
+  <button class="tab" data-tab="practice"><span class="ti">✍️</span>练习</button>
+  <button class="tab" data-tab="verbs"><span class="ti">📋</span>动词表</button>
+  <button class="tab" data-tab="me"><span class="ti">⚙️</span>我的</button>
+</div></div>
+
+<script src="data/tenses.js"></script>
+<script src="data/verbs.js"></script>
+<script src="data/practice.js"></script>
+<script>
+/* ============================================================ 小壮学时态 主程序 */
+const TENSES=window.TENSES, VERBS=window.VERBS, PRACTICE=window.PRACTICE, GROUPS=window.TENSE_GROUPS;
+const ASPECTS=["一般","进行","完成","完成进行"];
+const GROUP_COLOR={"现在":"var(--c-present)","过去":"var(--c-past)","将来":"var(--c-future)","过去将来":"var(--c-pfuture)"};
+const POINTS_LEARN=5, POINTS_CORRECT=3;
+
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+const dayDiff=(a,b)=>Math.round((new Date(b)-new Date(a))/86400000);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const tenseById=id=>TENSES.find(t=>t.id===id);
+const tenseCn=id=>{const t=tenseById(id);return t?t.cn:id;};
+
+/* 读音文件名：稳定哈希（与 tools/gen-audio.py 一致），单词/句子统一处理 */
+function hashName(s){let h=5381;for(let i=0;i<s.length;i++){h=(h*33+s.charCodeAt(i))>>>0;}return h.toString(36);}
+let _audio=null;
+function speak(text){
+  if(typeof text!=="string"||!text.trim()) return;
+  const t=text.trim();
+  let fell=false; const fb=()=>{if(!fell){fell=true;ttsSpeak(t);}};
+  try{
+    if(_audio){try{_audio.pause();}catch(e){}}
+    _audio=new Audio("audio/"+hashName(t)+".mp3");
+    _audio.addEventListener("error",fb,{once:true});
+    const p=_audio.play(); if(p&&p.catch) p.catch(fb);
+  }catch(e){ fb(); }
+}
+function ttsSpeak(text){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text); u.lang="en-US"; u.rate=.9;
+  const vs=speechSynthesis.getVoices(); const v=vs.find(x=>/en[-_]US/i.test(x.lang))||vs.find(x=>/^en/i.test(x.lang)); if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window){ speechSynthesis.onvoiceschanged=()=>{}; speechSynthesis.getVoices(); }
+
+/* ---------- 存档 ---------- */
+function loadProfile(){ return JSON.parse(localStorage.getItem("tense_profile")||"null"); }
+function saveProfile(){ localStorage.setItem("tense_profile",JSON.stringify(P)); }
+let P=null;
+function newProfile(name){ P={name:name||"小壮",points:0,streak:0,lastDay:null,learned:{},pDone:0,pCorrect:0}; saveProfile(); }
+function bumpStreak(){ const t=todayStr(); if(P.lastDay===t)return; if(P.lastDay&&dayDiff(P.lastDay,t)===1)P.streak++; else P.streak=1; P.lastDay=t; }
+
+let state={tab:"home", didx:0, practice:null, vfilter:""};
+
+/* ---------- 通用 UI ---------- */
+let toastTimer;
+function toast(m){let e=$("#toast"); if(!e){e=document.createElement("div");e.id="toast";e.className="toast";document.body.appendChild(e);} e.textContent=m;e.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove("show"),1700);}
+function modal(html){const o=document.createElement("div");o.className="overlay";o.innerHTML=`<div class="modal fade">${html}</div>`;o.addEventListener("click",e=>{if(e.target===o)o.remove();});document.body.appendChild(o);return o;}
+function confetti(){const em=["🎉","⭐","⏳","🏅","✨","🎊"];for(let i=0;i<26;i++){const c=document.createElement("div");c.className="confetti";c.textContent=em[i%em.length];c.style.left=(Math.random()*100)+"vw";c.style.animationDuration=(1.6+Math.random()*1.4)+"s";c.style.animationDelay=(Math.random()*.4)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),3400);}}
+
+function topbar(){return `<div class="topbar"><div class="brand"><div class="logo">⏳</div>小壮学时态</div>
+  <button class="userchip" onclick="go('me')"><span class="avatar">${P.name.slice(0,1)}</span>
+  <span style="font-weight:800;font-size:14px">${P.name}</span></button></div>`;}
+
+function render(){
+  if(!P){ renderWelcome(); return; }
+  $("#tabbar").classList.remove("hidden");
+  const hi={home:"home",learn:"learn",detail:"learn",practice:"practice",quiz:"practice",verbs:"verbs",me:"me"}[state.tab]||"home";
+  document.querySelectorAll(".tabbar .tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===hi));
+  ({home:renderHome,learn:renderLearn,detail:renderDetail,practice:renderPractice,quiz:renderQuiz,verbs:renderVerbs,me:renderMe}[state.tab]||renderHome)();
+  app.classList.remove("fade");void app.offsetWidth;app.classList.add("fade");
+}
+function go(tab){ state.tab=tab; render(); }
+document.querySelectorAll(".tabbar .tab").forEach(t=>t.addEventListener("click",()=>go(t.dataset.tab)));
+
+/* ---------- 欢迎 ---------- */
+function renderWelcome(){
+  $("#tabbar").classList.add("hidden");
+  app.innerHTML=`<div style="padding-top:13vh;text-align:center">
+    <div style="font-size:72px">⏳</div><h1 style="margin:10px 0 4px">小壮学时态</h1>
+    <p class="muted" style="margin:0 0 26px">16 种时态，一格一格点亮它！</p>
+    <div class="card" style="text-align:left">
+      <div class="field"><label>给自己起个名字吧</label><input id="nn" type="text" placeholder="例如：小壮" maxlength="12"></div>
+      <button class="btn" style="margin-top:14px" onclick="(function(){newProfile(($('#nn').value||'').trim());state.tab='home';render();toast('开始啦！');})()">🚀 开始学习</button>
+    </div></div>`;
+}
+
+/* ---------- 首页 ---------- */
+function renderHome(){
+  const learnedN=Object.keys(P.learned).length;
+  const acc=P.pDone?Math.round(P.pCorrect/P.pDone*100):0;
+  let grid=`<div class="grid16"><div class="gh"></div>`+ASPECTS.map(a=>`<div class="gh">${a}</div>`).join("");
+  GROUPS.forEach((g,gi)=>{
+    grid+=`<div class="rh" style="background:${GROUP_COLOR[g]}">${g}</div>`;
+    for(let ai=0;ai<4;ai++){ const idx=gi*4+ai; const t=TENSES[idx]; const done=!!P.learned[t.id];
+      grid+=`<button class="gcell ${done?'done':''}" onclick="openDetail(${idx})">
+        <span class="gi">${done?'✅':'🕒'}</span><span class="gt">${t.cn.replace(/时$/,'')}</span>
+      </button>`;
+    }
+  });
+  grid+=`</div>`;
+  app.innerHTML=topbar()+`
+    <div class="hero"><h2>你好，${P.name} 👋</h2>
+      <div class="sub">${learnedN>=16?'16 种时态全部点亮，太强了！🎉':'已点亮 '+learnedN+'/16 种时态，继续加油！'}</div></div>
+    <div class="stats">
+      <div class="stat"><div class="v" style="color:var(--brand)">📖 ${learnedN}/16</div><div class="k">已学时态</div></div>
+      <div class="stat"><div class="v" style="color:var(--gold)">⭐ ${P.points}</div><div class="k">积分</div></div>
+      <div class="stat"><div class="v" style="color:var(--good)">🎯 ${acc}%</div><div class="k">练习正确率</div></div>
+    </div>
+    <div class="section-title">🗺️ 时态地图（点格子学）</div>
+    <div class="card">${grid}</div>
+    <div class="section-title">🚀 快速开始</div>
+    <button class="tile" onclick="go('learn')"><div class="ic" style="background:#eef0ff">📖</div><div><div class="t">学时态</div><div class="d">构成公式 · 用法 · 标志词 · 例句</div></div><div class="go">›</div></button>
+    <button class="tile" onclick="go('practice')"><div class="ic" style="background:#e7faf4">✍️</div><div><div class="t">做练习</div><div class="d">选词填空 · 判断时态 · 动词变位</div></div><div class="go">›</div></button>
+    <button class="tile" onclick="go('verbs')"><div class="ic" style="background:#fff0e8">📋</div><div><div class="t">不规则动词表</div><div class="d">${VERBS.length} 个常见动词的过去式/分词</div></div><div class="go">›</div></button>
+    <div style="height:8px"></div>`;
+}
+
+/* ---------- 学习列表 ---------- */
+function renderLearn(){
+  let html=topbar()+`<div class="section-title">📖 16 种时态</div>`;
+  GROUPS.forEach(g=>{
+    html+=`<div class="muted" style="font-weight:800;font-size:13px;margin:10px 4px 8px;color:${GROUP_COLOR[g]}">${g}</div><div class="tlist">`;
+    TENSES.forEach((t,idx)=>{ if(t.group!==g)return; const done=!!P.learned[t.id];
+      html+=`<button class="titem" onclick="openDetail(${idx})"><span class="tag" style="background:${GROUP_COLOR[g]}"></span>
+        <div><div class="t">${t.cn}</div><div class="f">${t.formula}</div></div>${done?'<span class="ck">✓</span>':'<span class="go" style="margin-left:auto;color:var(--sub)">›</span>'}</button>`;
+    });
+    html+=`</div>`;
+  });
+  app.innerHTML=html;
+}
+function openDetail(idx){ state.didx=idx; state.tab="detail"; render(); }
+
+/* ---------- 时态详情 ---------- */
+function hl(en,h){ if(!h)return en; const i=en.indexOf(h); if(i<0)return en; return en.slice(0,i)+"<b>"+h+"</b>"+en.slice(i+h.length); }
+function renderDetail(){
+  const idx=state.didx, t=TENSES[idx], done=!!P.learned[t.id], col=GROUP_COLOR[t.group];
+  const ex=t.ex.map(e=>`<div class="ex"><div class="en">${hl(e.en,e.hl)}</div><div class="cn">${e.cn}</div>
+    <button class="mini" onclick="speak(${JSON.stringify(e.en).replace(/"/g,'&quot;')})">🔊</button></div>`).join("");
+  app.innerHTML=topbar()+`<div class="detail fade">
+    <div style="display:flex;align-items:center;gap:8px"><span class="chip" style="background:${col}22;color:${col}">${t.group}</span>
+      ${done?'<span class="chip" style="background:#e7faf4;color:var(--good)">✓ 已学</span>':''}</div>
+    <h2>${t.cn}</h2><div class="en">${t.en}</div>
+    <div class="formula">${t.formula}</div>
+    <div class="section-title">🧩 句子构成</div>
+    <div class="struct">
+      <div class="s"><b>肯定</b>${t.forms.aff}</div>
+      <div class="s"><b>否定</b>${t.forms.neg}</div>
+      <div class="s"><b>疑问</b>${t.forms.que}</div>
+    </div>
+    <div class="section-title">💡 用法</div><ul class="uses">${t.uses.map(u=>`<li>${u}</li>`).join("")}</ul>
+    <div class="section-title">🔑 标志词</div><div class="chips">${t.signals.map(s=>`<span class="chip">${s}</span>`).join("")}</div>
+    <div class="section-title">📝 例句</div>${ex}
+    <button class="btn ${done?'ghost':'good'}" style="margin-top:8px" onclick="markLearned('${t.id}')">${done?'✓ 已学会（点击取消）':'我学会了 👍'}</button>
+    <div class="navbtns">
+      <button class="nav" onclick="openDetail(${(idx+TENSES.length-1)%TENSES.length})">‹</button>
+      <button class="btn ghost" onclick="go('learn')" style="flex:1">返回列表</button>
+      <button class="nav" onclick="openDetail(${(idx+1)%TENSES.length})">›</button>
+    </div><div style="height:10px"></div></div>`;
+  setTimeout(()=>{ if(t.ex[0]) speak(t.ex[0].en); },250);
+}
+function markLearned(id){
+  if(P.learned[id]){ delete P.learned[id]; }
+  else { P.learned[id]=true; P.points+=POINTS_LEARN; bumpStreak();
+    if(Object.keys(P.learned).length===16){ saveProfile(); confetti();
+      return modal(`<div class="big">🏆</div><h3>16 种时态全点亮！</h3><p class="muted">时态地图全部完成，太了不起了！</p><button class="btn" style="margin-top:14px" onclick="this.closest('.overlay').remove();go('home')">回首页看看</button>`); }
+  }
+  saveProfile(); render();
+}
+
+/* ---------- 练习 ---------- */
+function renderPractice(){
+  const acc=P.pDone?Math.round(P.pCorrect/P.pDone*100):0;
+  app.innerHTML=topbar()+`
+    <div class="section-title">✍️ 选个题型练一练</div>
+    <div class="modepick">
+      <button class="tile" onclick="startQuiz('blank')"><div class="ic">🔤</div><div><div class="t">选词填空</div><div class="d">根据句意和标志词，选出正确的动词形式</div></div><div class="go">›</div></button>
+      <button class="tile" onclick="startQuiz('identify')"><div class="ic">🔍</div><div><div class="t">判断时态</div><div class="d">读句子，判断它属于哪种时态</div></div><div class="go">›</div></button>
+      <button class="tile" onclick="startQuiz('conjugate')"><div class="ic">🔁</div><div><div class="t">动词变位</div><div class="d">写出动词的过去式 / 过去分词</div></div><div class="go">›</div></button>
+    </div>
+    <div class="card" style="margin-top:6px;text-align:center">
+      <div class="muted" style="font-size:13px">累计做题 <b style="color:var(--ink)">${P.pDone}</b> · 正确率 <b style="color:var(--good)">${acc}%</b></div>
+    </div>`;
+}
+function buildQuiz(mode){
+  if(mode==="blank"){
+    return shuffle(PRACTICE.blank.slice()).slice(0,10).map(it=>({
+      html:it.q.replace("___",'<span class="bl"></span>'), sub:"("+it.verb+")",
+      options:shuffle(it.options.slice()), answer:it.answer, tip:it.tip }));
+  }
+  if(mode==="identify"){
+    return shuffle(PRACTICE.identify.slice()).slice(0,10).map(it=>{
+      const correct=tenseCn(it.answer);
+      const others=shuffle(TENSES.filter(t=>t.id!==it.answer)).slice(0,3).map(t=>t.cn);
+      return { html:it.q, sub:"这句话用了什么时态？", options:shuffle([correct,...others]), answer:correct, tip:it.tip };
+    });
+  }
+  // conjugate
+  const items=[];
+  const pool=shuffle(VERBS.slice()).slice(0,10);
+  pool.forEach(v=>{
+    const form=Math.random()<.5?"v2":"v3";
+    const label=form==="v2"?"过去式":"过去分词";
+    const correct=v[form];
+    const others=shuffle(VERBS.filter(x=>x[form]!==correct)).slice(0,3).map(x=>x[form]);
+    items.push({ html:"<b style='color:var(--brand)'>"+v.base+"</b> <span class='muted' style='font-size:16px'>"+v.cn+"</span>",
+      sub:"它的「"+label+"」是？", options:shuffle([correct,...others]), answer:correct, tip:v.base+" - "+v.v2+" - "+v.v3 });
+  });
+  return items;
+}
+function startQuiz(mode){ state.practice={mode,items:buildQuiz(mode),idx:0,correct:0,answered:false,chosen:null}; state.tab="quiz"; render(); }
+function renderQuiz(){
+  const q=state.practice; if(!q){go("practice");return;}
+  if(q.idx>=q.items.length) return renderQuizDone();
+  const it=q.items[q.idx];
+  const opts=it.options.map(o=>{ let c="opt";
+    if(q.answered){ if(o===it.answer)c+=" correct"; else if(o===q.chosen)c+=" wrong"; }
+    return `<button class="${c}" ${q.answered?"disabled":""} onclick="answerQuiz(${JSON.stringify(o).replace(/"/g,'&quot;')})">${o}</button>`;
+  }).join("");
+  app.innerHTML=topbar()+`<div class="q-card fade">
+    <div class="q-top"><span>${({blank:'选词填空',identify:'判断时态',conjugate:'动词变位'})[q.mode]}</span><span>${q.idx+1} / ${q.items.length}</span></div>
+    <div class="progressbar"><i style="width:${Math.round((q.idx+1)/q.items.length*100)}%"></i></div>
+    <div class="q-text">${it.html}</div><div class="q-sub">${it.sub}</div>
+    ${opts}
+    ${q.answered?`<div class="fb ${q.chosen===it.answer?'ok':'no'}">${q.chosen===it.answer?'✅ 答对了！':'❌ 正确答案：'+it.answer}<br><span style="font-weight:600">${it.tip}</span></div>
+      <div class="navbtns"><button class="btn" style="flex:1" onclick="nextQuiz()">下一题 ›</button></div>`:""}
+  </div>`;
+  if(q.mode==="identify" && !q.answered) setTimeout(()=>speak(it.html),250);
+}
+function answerQuiz(opt){
+  const q=state.practice; if(q.answered)return; q.answered=true; q.chosen=opt;
+  P.pDone++; const ok=opt===q.items[q.idx].answer;
+  if(ok){ q.correct++; P.pCorrect++; P.points+=POINTS_CORRECT; }
+  bumpStreak(); saveProfile(); renderQuiz();
+}
+function nextQuiz(){ const q=state.practice; q.idx++; q.answered=false; q.chosen=null; renderQuiz(); }
+function renderQuizDone(){
+  const q=state.practice, total=q.items.length, perfect=q.correct===total;
+  if(perfect)confetti();
+  app.innerHTML=topbar()+`<div class="empty"><div class="big">${perfect?'🏆':'📊'}</div>
+    <h3>${perfect?'全对，太棒了！':'练习完成'}</h3>
+    <p>答对 <b style="color:var(--good)">${q.correct}</b> / ${total}，获得 <b style="color:var(--gold)">+${q.correct*POINTS_CORRECT}</b> 积分 ⭐</p>
+    <div class="row" style="margin-top:16px"><button class="btn ghost" onclick="startQuiz('${q.mode}')">再来一组</button><button class="btn" onclick="go('practice')">完成</button></div></div>`;
+}
+
+/* ---------- 动词表 ---------- */
+function renderVerbs(){
+  const f=state.vfilter.trim().toLowerCase();
+  const list=VERBS.filter(v=>!f||v.base.includes(f)||v.cn.includes(state.vfilter.trim()));
+  const rows=list.map(v=>`<div class="vrow"><div><div class="b">${v.base}</div><div class="c">${v.cn}</div></div>
+    <div class="m2">${v.v2}</div><div class="m3">${v.v3}</div>
+    <button class="vspk" onclick="speak(${JSON.stringify(v.base).replace(/"/g,'&quot;')})">🔊</button></div>`).join("");
+  app.innerHTML=topbar()+`<div class="section-title">📋 不规则动词表</div>
+    <input class="vsearch" type="text" placeholder="搜索单词或中文…" value="${state.vfilter}" oninput="state.vfilter=this.value;refreshVerbs()" id="vf">
+    <div class="vhead"><div>原形 / 中文</div><div>过去式</div><div>过去分词</div><div></div></div>
+    <div class="vtable" id="vtab">${rows||'<div class="empty">没找到～</div>'}</div><div style="height:8px"></div>`;
+  const el=$("#vf"); if(el){ el.focus(); el.setSelectionRange(el.value.length,el.value.length); }
+}
+function refreshVerbs(){
+  const f=state.vfilter.trim().toLowerCase();
+  const list=VERBS.filter(v=>!f||v.base.includes(f)||v.cn.includes(state.vfilter.trim()));
+  const tab=$("#vtab"); if(!tab)return;
+  tab.innerHTML=list.map(v=>`<div class="vrow"><div><div class="b">${v.base}</div><div class="c">${v.cn}</div></div>
+    <div class="m2">${v.v2}</div><div class="m3">${v.v3}</div>
+    <button class="vspk" onclick="speak(${JSON.stringify(v.base).replace(/"/g,'&quot;')})">🔊</button></div>`).join("")||'<div class="empty">没找到～</div>';
+}
+
+/* ---------- 我的 ---------- */
+function renderMe(){
+  const learnedN=Object.keys(P.learned).length, acc=P.pDone?Math.round(P.pCorrect/P.pDone*100):0;
+  app.innerHTML=topbar()+`
+    <div class="section-title">📊 我的数据</div>
+    <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+      <div class="stat"><div class="v" style="color:var(--brand)">📖 ${learnedN}/16</div><div class="k">已学时态</div></div>
+      <div class="stat"><div class="v" style="color:var(--gold)">⭐ ${P.points}</div><div class="k">总积分</div></div>
+      <div class="stat"><div class="v" style="color:var(--good)">🎯 ${acc}%</div><div class="k">练习正确率</div></div>
+      <div class="stat"><div class="v" style="color:var(--warn)">🔥 ${P.streak}</div><div class="k">连续天数</div></div>
+    </div>
+    <div class="section-title">⚙️ 设置</div>
+    <div class="card">
+      <div class="field"><label>名字</label><input id="nm" type="text" value="${P.name}" maxlength="12"></div>
+      <button class="btn ghost sm" style="width:100%;margin-top:4px" onclick="(function(){const v=($('#nm').value||'').trim();if(v){P.name=v;saveProfile();render();toast('已保存');}})()">保存名字</button>
+    </div>
+    <button class="btn ghost" style="margin-top:14px;color:var(--bad)" onclick="resetAll()">⚠️ 清空学习记录</button>
+    <div style="height:10px"></div>`;
+}
+function resetAll(){
+  modal(`<div class="big">⚠️</div><h3>清空记录？</h3><p class="muted">已学时态、积分、练习数据都会清零，名字保留。</p>
+    <div class="row"><button class="btn ghost" onclick="this.closest('.overlay').remove()">取消</button>
+    <button class="btn bad" onclick="(function(b){P.learned={};P.points=0;P.streak=0;P.lastDay=null;P.pDone=0;P.pCorrect=0;saveProfile();b.closest('.overlay').remove();go('home');toast('已清空');})(this)">确认清空</button></div>`);
+}
+
+/* ---------- 启动 ---------- */
+if(!TENSES){ app.innerHTML='<div class="empty"><div class="big">⚠️</div><h3>数据加载失败</h3><p>请确认 data/ 下的脚本与 index.html 同目录。</p></div>'; }
+else { P=loadProfile(); render(); }
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){ window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
+</script>
+</body>
+</html>

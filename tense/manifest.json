@@ -1,0 +1,15 @@
+{
+  "name": "小壮学时态",
+  "short_name": "小壮学时态",
+  "description": "英语 16 种时态学习 App：构成公式·用法·标志词·例句，选词填空/判断时态/动词变位练习，含不规则动词表与本地读音。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f0f0ff",
+  "theme_color": "#6c5ce7",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

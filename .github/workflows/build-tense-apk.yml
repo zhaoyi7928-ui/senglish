@@ -1,0 +1,88 @@
+name: 构建时态 APK（tense/）
+
+# 仅当 tense/ 或本工作流变化时构建时态版 APK
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - "tense/**"
+      - ".github/workflows/build-tense-apk.yml"
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: tense
+
+jobs:
+  build-tense-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 安装依赖
+        run: npm install
+
+      - name: 生成朗读文本清单
+        run: node tools/gen-manifest.mjs
+
+      - name: 缓存读音 MP3（按清单哈希）
+        uses: actions/cache@v4
+        with:
+          path: tense/audio
+          key: tense-audio-${{ hashFiles('tense/words-manifest.json') }}
+          restore-keys: tense-audio-
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 合成本地读音（edge-tts，跳过已缓存）
+        continue-on-error: true
+        run: |
+          python -m pip install --quiet edge-tts
+          python tools/gen-audio.py
+
+      - name: 组装 web 资源 (www/)
+        run: node tools/build-www.mjs
+
+      - name: 添加 Android 平台
+        run: npx cap add android
+
+      - name: 生成应用图标/启动图
+        continue-on-error: true
+        run: >
+          npx capacitor-assets generate --android
+          --iconBackgroundColor '#6c5ce7' --iconBackgroundColorDark '#6c5ce7'
+          --splashBackgroundColor '#f0f0ff' --splashBackgroundColorDark '#6c5ce7'
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 安装 Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: 安装所需 SDK 组件
+        run: yes | sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+
+      - name: 构建 Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: 上传 APK 工件
+        uses: actions/upload-artifact@v4
+        with:
+          name: xiaozhuang-tense-apk
+          path: tense/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

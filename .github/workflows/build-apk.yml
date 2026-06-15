@@ -4,6 +4,8 @@ name: 构建离线 APK
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - "tense/**"
   workflow_dispatch:
 
 jobs:

@@ -1,0 +1,21 @@
+{
+  "name": "xiaozhuang-tense",
+  "version": "1.0.0",
+  "private": true,
+  "description": "小壮学时态 —— 英语时态学习 App（Capacitor 封装，GitHub Actions 云端打 APK，内嵌本地读音）",
+  "scripts": {
+    "manifest": "node tools/gen-manifest.mjs",
+    "audio": "node tools/gen-manifest.mjs && python tools/gen-audio.py",
+    "build:www": "node tools/build-www.mjs",
+    "add:android": "npm run build:www && npx cap add android",
+    "sync": "npm run build:www && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}
